@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dulce Tentación | Kekes artesanales</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:#fff8fa;color:#49333b}
+header{background:#f5dce4;text-align:center;padding:35px 15px}
+header h1{font-family:Georgia,serif;color:#a94f69;font-size:40px;margin:0}
+header p{color:#855565}
+nav{background:#fff;padding:15px;text-align:center;position:sticky;top:0;z-index:2;box-shadow:0 2px 8px #0001}
+nav a{color:#a94f69;text-decoration:none;margin:0 12px;font-weight:bold}
+.hero{text-align:center;padding:55px 20px;background:linear-gradient(#fce8ed,#fff8fa)}
+.hero h2{font-family:Georgia,serif;font-size:34px;color:#a94f69}
+.hero p{line-height:1.6}
+button{background:#b65e7b;color:white;border:0;padding:12px 18px;border-radius:25px;cursor:pointer;font-weight:bold}
+button:hover{background:#984762}
+main{max-width:1050px;margin:auto;padding:35px 18px}
+h2{text-align:center;color:#a94f69}
+.products{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.product{background:white;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px #00000010;text-align:center;padding-bottom:20px}
+.product img{width:100%;height:190px;object-fit:cover}
+.product h3{color:#98536a}
+.price{font-weight:bold;color:#b65e7b;font-size:19px}
+.product button{margin-top:8px}
+.cart{background:#f9e9ee;padding:25px;border-radius:18px;margin-top:45px}
+.cart-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e8ccd5}
+.cart-item button{padding:6px 11px}
+.total{font-size:22px;font-weight:bold;text-align:right;color:#a94f69}
+.cart input{width:100%;padding:13px;border:1px solid #e2bac8;border-radius:9px;margin:8px 0}
+footer{text-align:center;background:#f2dce4;padding:30px;color:#855565}
+@media(max-width:500px){header h1{font-size:32px}.hero h2{font-size:27px}}
+</style>
+</head>
+<body>
+<header>
+<h1>♡ Dulce Tentación ♡</h1>
+<p>PASTELERÍA ARTESANAL</p>
+</header>
+<nav>
+<a href="#inicio">Inicio</a>
+<a href="#catalogo">Kekes</a>
+<a href="#carrito">Mi carrito 🛒</a>
+</nav>
+<section class="hero" id="inicio">
+<h2>Un dulce momento para ti</h2>
+<p>Deliciosos kekes artesanales preparados con amor.<br>
+¡Endulza tus días con nosotros!</p>
+<a href="#catalogo"><button>Ver nuestros kekes</button></a>
+</section>
+<main>
+<section id="catalogo">
+<h2>Nuestros deliciosos kekes 🎂</h2>
+<div class="products" id="products"></div>
+</section>
+<section class="cart" id="carrito">
+<h2>🛒 Mi carrito de compras</h2>
+<div id="cartItems">Tu carrito está vacío.</div>
+<p class="total" id="total">Total: S/ 0.00</p>
+<h3>Datos para tu pedido</h3>
+<input id="customer" placeholder="Tu nombre" required>
+<input id="address" placeholder="Dirección de entrega" required>
+<button onclick="checkout()" style="width:100%">Pedir por WhatsApp 💚</button>
+</section>
+</main>
+<footer>
+<h3>Dulce Tentación ♡</h3>
+<p>Hecho con amor para endulzar tu día.</p>
+<p>Pedidos: 928 426 771</p>
+</footer>
+<script>
+const products=[
+{name:"Keke de chocolate",price:25,img:"https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=600"},
+{name:"Keke de naranja",price:20,img:"https://images.unsplash.com/photo-1571115177098-24ec42ed204d?w=600"},
+{name:"Keke marmoleado",price:25,img:"https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=600"},
+{name:"Keke de plátano",price:22,img:"https://images.unsplash.com/photo-1586985289688-ca3cf47d3e6e?w=600"}
+];
+let cart=[];
+const money=n=>"S/ "+n.toFixed(2);
+function renderProducts(){
+document.getElementById("products").innerHTML=products.map((p,i)=>`
+<div class="product">
+<img src="${p.img}" alt="${p.name}">
+<h3>${p.name}</h3>
+<p class="price">${money(p.price)}</p>
+<button onclick="add(${i})">Agregar al carrito +</button>
+</div>`).join("");
+}
+function add(i){
+let item=cart.find(x=>x.name===products[i].name);
+if(item)item.qty++;
+else cart.push({...products[i],qty:1});
+renderCart();
+}
+function change(i,n){
+cart[i].qty+=n;
+if(cart[i].qty<=0)cart.splice(i,1);
+renderCart();
+}
+function renderCart(){
+let el=document.getElementById("cartItems");
+el.innerHTML=cart.length?cart.map((p,i)=>`
+<div class="cart-item">
+<span><b>${p.name}</b><br>${money(p.price)} × ${p.qty}</span>
+<span>
+<button onclick="change(${i},-1)">−</button>
+${p.qty}
+<button onclick="change(${i},1)">+</button>
+</span></div>`).join(""):"Tu carrito está vacío.";
+document.getElementById("total").textContent=
+"Total: "+money(cart.reduce((s,p)=>s+p.price*p.qty,0));
+}
+function checkout(){
+if(!cart.length){alert("Agrega kekes al carrito primero.");return;}
+let name=document.getElementById("customer").value.trim();
+let address=document.getElementById("address").value.trim();
+if(!name||!address){alert("Completa tu nombre y dirección.");return;}
+let lines=cart.map(p=>`• ${p.name} x${p.qty} = ${money(p.price*p.qty)}`).join("\n");
+let total=cart.reduce((s,p)=>s+p.price*p.qty,0);
+let msg=`¡Hola Dulce Tentación! 🎂 Quiero realizar un pedido:\n\n${lines}\n\nTotal: ${money(total)}\nNombre: ${name}\nDirección: ${address}\n\n¡Gracias!`;
+window.open("https://wa.me/51928426771?text="+encodeURIComponent(msg),"_blank");
+}
+renderProducts();
+renderCart();
+</script>
+</body>
+</html>
